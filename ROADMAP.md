@@ -54,6 +54,21 @@
   fallbacks para qualquer link do yt-dlp; site só de áudio baixa o
   áudio com aviso; legendas só onde fazem sentido; erros/etapas com
   o nome do site. Instala por cima da v0.3.2 (mesma assinatura).
+  Testada pelo Diego e compartilhada com os amigos (29/12/2026:
+  todo mundo amou; pediram iPhone — sem Mac, não vai rolar).
+  Repositório público `Dfirzen/noctube-android` completo no GitHub
+  (código via Kaguya, binários via Hermes).
+- **Android v0.4.1 (implementada em 29/12/2026, aguardando teste)**:
+  verificador de atualização pelo GitHub Releases — consulta
+  silenciosa 1x/dia ao abrir, banner discreto "Nova versão do
+  Noctube disponível 🌙" com Atualizar/Depois (adiar esconde a
+  versão por 3 dias), download do asset .apk com progresso e
+  conferência de tamanho, instalador do Android via FileProvider,
+  orientação para autorizar "instalar apps desconhecidos". Só
+  aceita asset de `github.com/Dfirzen/noctube-android`; sem token.
+  Quem está na v0.4.0 recebe a v0.4.1 manualmente uma última vez;
+  da v0.4.1 em diante a atualização é automática. Instala por cima
+  da v0.4.0 (mesma assinatura).
 
 ## Princípios (validados com o Jarvis)
 

@@ -49,6 +49,81 @@
                 android:textSize="13.5sp" />
         </LinearLayout>
 
+        <!-- Banner de atualização (GitHub Releases), discreto sob o cabeçalho -->
+        <LinearLayout
+            android:id="@+id/cardUpdate"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            android:background="@drawable/bg_card"
+            android:elevation="8dp"
+            android:orientation="vertical"
+            android:padding="12dp"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/textUpdateTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/fredoka_semibold"
+                android:text="Nova versão do Noctube disponível 🌙"
+                android:textColor="@color/gold"
+                android:textSize="15sp" />
+
+            <TextView
+                android:id="@+id/textUpdateDetail"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:textColor="@color/muted"
+                android:textSize="13sp" />
+
+            <ProgressBar
+                android:id="@+id/progressUpdate"
+                style="?android:attr/progressBarStyleHorizontal"
+                android:layout_width="match_parent"
+                android:layout_height="9dp"
+                android:layout_marginTop="10dp"
+                android:max="100"
+                android:progress="0"
+                android:progressDrawable="@drawable/bg_progress"
+                android:visibility="gone" />
+
+            <LinearLayout
+                android:id="@+id/updateActions"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/btnUpdateNow"
+                    android:layout_width="0dp"
+                    android:layout_height="46dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_button_primary"
+                    android:elevation="6dp"
+                    android:fontFamily="@font/fredoka_semibold"
+                    android:text="Atualizar"
+                    android:textAllCaps="false"
+                    android:textColor="#FFFFFF"
+                    android:textSize="15sp" />
+
+                <Button
+                    android:id="@+id/btnUpdateLater"
+                    android:layout_width="0dp"
+                    android:layout_height="46dp"
+                    android:layout_marginStart="8dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_button_secondary"
+                    android:fontFamily="@font/fredoka_semibold"
+                    android:text="Depois"
+                    android:textAllCaps="false"
+                    android:textColor="@color/text"
+                    android:textSize="15sp" />
+            </LinearLayout>
+        </LinearLayout>
+
         <!-- Link -->
         <LinearLayout
             android:id="@+id/linkBlock"

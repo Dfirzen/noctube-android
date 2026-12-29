@@ -37,6 +37,11 @@ import kotlin.concurrent.thread
 class MainActivity : Activity() {
 
     private lateinit var headerBlock: LinearLayout
+    private lateinit var cardUpdate: LinearLayout
+    private lateinit var textUpdateDetail: TextView
+    private lateinit var progressUpdate: ProgressBar
+    private lateinit var btnUpdateNow: Button
+    private lateinit var btnUpdateLater: Button
     private lateinit var linkBlock: LinearLayout
     private lateinit var inputUrl: EditText
     private lateinit var downloadButtonsRow: LinearLayout
@@ -72,6 +77,9 @@ class MainActivity : Activity() {
 
     private var detailsExpanded = false
     private var pendingStartAfterPermission = false
+    private var pendingUpdate: UpdateChecker.UpdateInfo? = null
+    private var updateDownloading = false
+    private var pendingInstallAfterSettings = false
     private var lastStageText = ""
 
     private val jobListener: (JobSnapshot) -> Unit = { snap -> render(snap) }
@@ -115,6 +123,12 @@ class MainActivity : Activity() {
             render(DownloadJob.snapshot)
         }
         findViewById<Button>(R.id.btnCopyDiagnostics).setOnClickListener { copyDiagnostics() }
+        btnUpdateNow.setOnClickListener { onUpdateClicked() }
+        btnUpdateLater.setOnClickListener {
+            pendingUpdate?.let { UpdateChecker.dismiss(this, it) }
+            pendingUpdate = null
+            cardUpdate.visibility = View.GONE
+        }
 
         // Restaura estado (girar a tela, voltar ao app) a partir do job.
         val snap = DownloadJob.snapshot
@@ -126,8 +140,21 @@ class MainActivity : Activity() {
         }
 
         initEngine()
+        checkForUpdate()
         handleIncomingIntent(intent)
         DownloadJob.addListener(jobListener)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // Voltou das configurações de "instalar apps desconhecidos" já
+        // autorizado: continua a atualização de onde parou.
+        if (pendingInstallAfterSettings && pendingUpdate != null &&
+            UpdateChecker.canInstall(this)
+        ) {
+            pendingInstallAfterSettings = false
+            startUpdateDownload()
+        }
     }
 
     override fun onDestroy() {
@@ -159,6 +186,11 @@ class MainActivity : Activity() {
 
     private fun bindViews() {
         headerBlock = findViewById(R.id.headerBlock)
+        cardUpdate = findViewById(R.id.cardUpdate)
+        textUpdateDetail = findViewById(R.id.textUpdateDetail)
+        progressUpdate = findViewById(R.id.progressUpdate)
+        btnUpdateNow = findViewById(R.id.btnUpdateNow)
+        btnUpdateLater = findViewById(R.id.btnUpdateLater)
         linkBlock = findViewById(R.id.linkBlock)
         inputUrl = findViewById(R.id.inputUrl)
         downloadButtonsRow = findViewById(R.id.downloadButtonsRow)
@@ -195,6 +227,101 @@ class MainActivity : Activity() {
 
     private fun refreshConfigSummary() {
         textConfigSummary.text = FormatSettings.summaryLine(this)
+    }
+
+    // ------------------------------------------------- atualização do app
+
+    /** Consulta silenciosa (1x/dia) ao GitHub Releases; falha = nada. */
+    private fun checkForUpdate() {
+        thread(name = "noctube-update-check") {
+            val info = runCatching { UpdateChecker.check(this) }.getOrNull()
+                ?: return@thread
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                pendingUpdate = info
+                val size = if (info.apkSize > 0) {
+                    " · cerca de ${Humanize.bytes(info.apkSize)}"
+                } else ""
+                textUpdateDetail.text =
+                    "Versão ${info.version} (você está na " +
+                        "${UpdateChecker.installedVersion(this)})$size"
+                progressUpdate.visibility = View.GONE
+                btnUpdateNow.isEnabled = true
+                btnUpdateLater.isEnabled = true
+                cardUpdate.visibility = View.VISIBLE
+            }
+        }
+    }
+
+    private fun onUpdateClicked() {
+        if (pendingUpdate == null || updateDownloading) return
+        if (!UpdateChecker.canInstall(this)) {
+            AlertDialog.Builder(this)
+                .setTitle("Só falta uma autorização 🌙")
+                .setMessage(
+                    "Para o Noctube se atualizar sozinho, o Android pede sua " +
+                        "permissão para ele instalar apps. Toque em \"Abrir " +
+                        "configurações\", ative \"Permitir desta fonte\" e volte " +
+                        "para cá — a atualização continua de onde parou."
+                )
+                .setPositiveButton("Abrir configurações") { _, _ ->
+                    pendingInstallAfterSettings = true
+                    UpdateChecker.openInstallPermissionSettings(this)
+                }
+                .setNegativeButton("Agora não", null)
+                .show()
+            return
+        }
+        startUpdateDownload()
+    }
+
+    private fun startUpdateDownload() {
+        val info = pendingUpdate ?: return
+        if (updateDownloading) return
+        updateDownloading = true
+        btnUpdateNow.isEnabled = false
+        btnUpdateLater.isEnabled = false
+        progressUpdate.visibility = View.VISIBLE
+        progressUpdate.isIndeterminate = true
+        textUpdateDetail.text = "Baixando a versão ${info.version}…"
+        thread(name = "noctube-update-download") {
+            try {
+                val apk = UpdateChecker.downloadApk(this, info) { percent ->
+                    runOnUiThread {
+                        if (percent >= 0) {
+                            progressUpdate.isIndeterminate = false
+                            progressUpdate.progress = percent
+                            textUpdateDetail.text =
+                                "Baixando a versão ${info.version}… $percent%"
+                        }
+                    }
+                }
+                runOnUiThread {
+                    updateDownloading = false
+                    textUpdateDetail.text =
+                        "Download pronto! Confirme a instalação 🌙"
+                    runCatching { UpdateChecker.launchInstaller(this, apk) }
+                        .onFailure {
+                            toast(
+                                "Não consegui abrir o instalador. " +
+                                    "Toque em Atualizar para tentar de novo."
+                            )
+                            btnUpdateNow.isEnabled = true
+                            btnUpdateLater.isEnabled = true
+                        }
+                }
+            } catch (e: Exception) {
+                runOnUiThread {
+                    updateDownloading = false
+                    progressUpdate.visibility = View.GONE
+                    btnUpdateNow.isEnabled = true
+                    btnUpdateLater.isEnabled = true
+                    textUpdateDetail.text =
+                        "Não consegui baixar a atualização agora. " +
+                            "Confira a internet e toque em Atualizar de novo."
+                }
+            }
+        }
     }
 
     // ------------------------------------------------------------------ motor
@@ -846,7 +973,7 @@ class MainActivity : Activity() {
     private fun diagnosticsText(snap: JobSnapshot): String {
         val version = Engine.ytDlpVersion(this) ?: "desconhecida"
         val header = listOf(
-            "Noctube 0.4.0",
+            "Noctube ${UpdateChecker.installedVersion(this)}",
             "yt-dlp: $version",
             "Motor atualizado há ${EngineUpdater.daysSinceUpdate(this)} dia(s)",
             "Site: ${snap.site?.name ?: SiteRecognizer.fromUrl(snap.url)?.name ?: "—"}",

@@ -3,7 +3,7 @@
 Versão Android do Noctube, o baixador de vídeos/áudios do Diego.
 App nativo em Kotlin (Views simples, sem Compose).
 
-## O que faz (v0.4.0)
+## O que faz (v0.4.1)
 
 - Cola o link (botão de colar) ou recebe pelo **Compartilhar** de outro
   app (ex.: YouTube → Compartilhar → Noctube).
@@ -79,6 +79,20 @@ App nativo em Kotlin (Views simples, sem Compose).
   direita, e tudo numa tela sem rolar — cabeçalho, link, botões,
   resumo, prévia e status sempre visíveis. Sem textos de rodapé;
   só o "Ver detalhes técnicos" discreto.
+- **Atualização pelo GitHub Releases** (v0.4.1): ao abrir, no máximo
+  1x por dia e sem bloquear a tela, o app consulta a última release
+  pública de `Dfirzen/noctube-android`. Havendo versão maior, um
+  banner discreto sob o cabeçalho oferece **Atualizar** / **Depois**
+  ("Depois" esconde aquela versão por 3 dias). "Atualizar" baixa o
+  asset `.apk` com progresso, confere o tamanho com o informado pela
+  API (só aceita URL de `github.com/Dfirzen/noctube-android`) e abre
+  o instalador do Android — a pessoa só confirma, e a assinatura
+  estável instala por cima mantendo tudo. Na primeira vez o Android
+  pede autorizar "instalar apps desconhecidos" para o Noctube; o app
+  explica e abre a tela certa das configurações. Sem internet,
+  nada acontece (falha silenciosa). Quem está na v0.4.0 ainda não
+  tem o verificador: a v0.4.1 chega manualmente uma última vez; daí
+  em diante é automática.
 - **Motor que se cuida sozinho** (sem botão de atualizar): antes de
   baixar, a etapa "Verificando dependências…" confere quando o yt-dlp
   foi atualizado pela última vez. Se faz mais de 14 dias, atualiza ali
@@ -95,7 +109,7 @@ Aqui o motor é a biblioteca
 (`io.github.junkfood02.youtubedl-android:library` + `:ffmpeg`, 0.18.1),
 que embute yt-dlp + Python + FFmpeg no APK.
 
-- `applicationId`: `com.dfirzen.noctube`, versão 0.4.0 (versionCode 6)
+- `applicationId`: `com.dfirzen.noctube`, versão 0.4.1 (versionCode 7)
 - minSdk 26, target/compileSdk 35, ABIs `arm64-v8a` e `armeabi-v7a`
 - `FormatSpec.kt` — configuração de formato virando argumentos do
   yt-dlp, resumo e estimativa de tamanho.
@@ -113,6 +127,9 @@ que embute yt-dlp + Python + FFmpeg no APK.
 - `YtDlpEvents.kt` — parser dos eventos do yt-dlp separado da UI,
   sanitização do log e taxonomia de erros.
 - `DownloadState.kt` — máquina de estados do job fora da Activity.
+- `UpdateChecker.kt` — atualização do app pelo GitHub Releases
+  (consulta 1x/dia, banner, download do APK com conferência de
+  tamanho, instalador via FileProvider).
 - `DownloadService.kt` — serviço em primeiro plano dono do download;
   baixa numa pasta temporária do app e publica o arquivo completo em
   `Downloads/Noctube` via MediaStore (scoped storage, Android 10+),
