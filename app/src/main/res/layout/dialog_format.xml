@@ -1,0 +1,260 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_card">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="⚙  Configurar formato"
+            android:textColor="@color/text"
+            android:textSize="19sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="Configure uma vez e o Noctube lembra: “Baixar vídeo” e “Baixar áudio” usam o que você deixar aqui."
+            android:textColor="@color/muted"
+            android:textSize="13sp" />
+
+        <!-- Abas Vídeo / Áudio -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/tabVideo"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_chip_selected"
+                android:text="🎬  Vídeo"
+                android:textAllCaps="false"
+                android:textColor="@color/text"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/tabAudio"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_chip"
+                android:text="🎵  Áudio"
+                android:textAllCaps="false"
+                android:textColor="@color/text"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- ===================== Aba Vídeo ===================== -->
+        <LinearLayout
+            android:id="@+id/sectionVideo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <TextView
+                style="@style/FormatLabel"
+                android:text="Atalhos rápidos" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/shortcutBest"
+                    style="@style/FormatShortcut"
+                    android:text="Melhor qualidade" />
+
+                <Button
+                    android:id="@+id/shortcutMp4"
+                    style="@style/FormatShortcut"
+                    android:layout_marginStart="8dp"
+                    android:text="MP4 compatível" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/shortcut720"
+                    style="@style/FormatShortcut"
+                    android:text="Até 720p" />
+
+                <Button
+                    android:id="@+id/shortcut480"
+                    style="@style/FormatShortcut"
+                    android:layout_marginStart="8dp"
+                    android:text="Até 480p" />
+            </LinearLayout>
+
+            <TextView
+                style="@style/FormatLabel"
+                android:text="Qualidade / resolução máxima" />
+            <Spinner
+                android:id="@+id/spinResolution"
+                style="@style/FormatSpinner" />
+
+            <TextView
+                style="@style/FormatLabel"
+                android:text="Contêiner" />
+            <Spinner
+                android:id="@+id/spinContainer"
+                style="@style/FormatSpinner" />
+
+            <TextView
+                style="@style/FormatLabel"
+                android:text="Codec de vídeo" />
+            <Spinner
+                android:id="@+id/spinVideoCodec"
+                style="@style/FormatSpinner" />
+
+            <TextView
+                style="@style/FormatLabel"
+                android:text="Áudio do vídeo" />
+            <Spinner
+                android:id="@+id/spinVideoAudioCodec"
+                style="@style/FormatSpinner" />
+
+            <TextView
+                style="@style/FormatLabel"
+                android:text="Qualidade do áudio do vídeo" />
+            <Spinner
+                android:id="@+id/spinVideoAudioQuality"
+                style="@style/FormatSpinner" />
+
+            <Switch
+                android:id="@+id/switchSubtitles"
+                style="@style/FormatSwitch"
+                android:text="Incluir legendas quando disponíveis\nEmbutidas ou como arquivo separado" />
+
+            <LinearLayout
+                android:id="@+id/conversionWarning"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:background="@drawable/bg_input"
+                android:orientation="vertical"
+                android:padding="12dp"
+                android:visibility="gone">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="⚠ Essa combinação pode exigir conversão no celular, que é lenta e esquenta. “MP4 compatível” usa H.264 e não converte nada."
+                    android:textColor="@color/gold"
+                    android:textSize="13sp" />
+
+                <Button
+                    android:id="@+id/btnUseMp4Compatible"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="end"
+                    android:layout_marginTop="6dp"
+                    android:background="@drawable/bg_button_secondary"
+                    android:text="Usar MP4 compatível"
+                    android:textAllCaps="false"
+                    android:textColor="@color/text"
+                    android:textSize="13sp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- ===================== Aba Áudio ===================== -->
+        <LinearLayout
+            android:id="@+id/sectionAudio"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <TextView
+                style="@style/FormatLabel"
+                android:text="Atalhos rápidos" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/shortcutMp3"
+                    style="@style/FormatShortcut"
+                    android:text="MP3" />
+
+                <Button
+                    android:id="@+id/shortcutM4a"
+                    style="@style/FormatShortcut"
+                    android:layout_marginStart="8dp"
+                    android:text="M4A" />
+            </LinearLayout>
+
+            <TextView
+                style="@style/FormatLabel"
+                android:text="Formato do áudio" />
+            <Spinner
+                android:id="@+id/spinAudioFormat"
+                style="@style/FormatSpinner" />
+
+            <TextView
+                style="@style/FormatLabel"
+                android:text="Qualidade de áudio" />
+            <Spinner
+                android:id="@+id/spinAudioQuality"
+                style="@style/FormatSpinner" />
+
+            <Switch
+                android:id="@+id/switchThumbnail"
+                style="@style/FormatSwitch"
+                android:text="Incluir miniatura na capa\nA capa aparece no player de música" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/btnApplyFormat"
+                android:layout_width="0dp"
+                android:layout_height="52dp"
+                android:layout_weight="1.2"
+                android:background="@drawable/bg_button_primary"
+                android:text="Aplicar"
+                android:textAllCaps="false"
+                android:textColor="#FFFFFF"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/btnRestoreDefaults"
+                android:layout_width="0dp"
+                android:layout_height="52dp"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_button_secondary"
+                android:text="Restaurar padrões"
+                android:textAllCaps="false"
+                android:textColor="@color/text" />
+        </LinearLayout>
+
+    </LinearLayout>
+</ScrollView>

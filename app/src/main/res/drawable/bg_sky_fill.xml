@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Céu estrelado (bg_sky.webp, ~20 KB) preenchendo a tela toda -->
+<bitmap xmlns:android="http://schemas.android.com/apk/res/android"
+    android:src="@drawable/bg_sky"
+    android:gravity="fill"
+    android:tileMode="disabled" />
