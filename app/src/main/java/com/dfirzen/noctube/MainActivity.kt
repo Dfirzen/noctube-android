@@ -103,7 +103,7 @@ class MainActivity : Activity() {
         btnDownloadAudio.setOnClickListener { onDownloadClicked(audio = true) }
         btnConfigureFormat.setOnClickListener { showFormatDialog() }
         btnCheckUpdates.text =
-            "Noctube v${UpdateChecker.installedVersion(this)} · Verificar atualizações"
+            "↻  Noctube v${UpdateChecker.installedVersion(this)} · Verificar atualizações"
         btnCheckUpdates.setOnClickListener { checkForUpdateManually() }
         findViewById<Button>(R.id.btnConfirmDownload).setOnClickListener { confirmDownload() }
         findViewById<Button>(R.id.btnChangeFormat).setOnClickListener {
@@ -266,7 +266,7 @@ class MainActivity : Activity() {
     private fun checkForUpdateManually() {
         if (updateDownloading) return
         btnCheckUpdates.isEnabled = false
-        btnCheckUpdates.text = "Verificando atualizações…"
+        btnCheckUpdates.text = "↻  Verificando atualizações…"
         thread(name = "noctube-update-check-manual") {
             val result = runCatching { UpdateChecker.checkNow(this) }
                 .getOrDefault(UpdateChecker.ManualResult.Failed)
@@ -274,7 +274,7 @@ class MainActivity : Activity() {
                 if (isFinishing || isDestroyed) return@runOnUiThread
                 btnCheckUpdates.isEnabled = true
                 btnCheckUpdates.text =
-                    "Noctube v${UpdateChecker.installedVersion(this)}" +
+                    "↻  Noctube v${UpdateChecker.installedVersion(this)}" +
                         " · Verificar atualizações"
                 when (result) {
                     is UpdateChecker.ManualResult.Available ->

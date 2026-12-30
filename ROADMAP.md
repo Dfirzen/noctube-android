@@ -89,6 +89,12 @@
   última consulta) com três retornos amigáveis: banner de nova
   versão, "Você já está na versão mais recente 🌙" ou aviso calmo
   de falha. Instala por cima da v0.4.2 (mesma assinatura).
+- **Android v0.4.4 (30/12/2026)**: o "Verificar atualizações" ganhou
+  destaque de botão de verdade (pill roxa elevada, borda dourada,
+  ícone ↻, área de toque de 44dp) — feedback do Diego de que a
+  versão anterior parecia um link simbólico e podia passar
+  despercebida. Mesma coisa no desktop (v2.1.1). Publicar as duas
+  Releases e provar o ciclo clicando nos apps atuais.
 
 ## Princípios (validados com o Jarvis)
 

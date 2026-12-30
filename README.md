@@ -3,7 +3,7 @@
 Versão Android do Noctube, o baixador de vídeos/áudios do Diego.
 App nativo em Kotlin (Views simples, sem Compose).
 
-## O que faz (v0.4.3)
+## O que faz (v0.4.4)
 
 - Cola o link (botão de colar) ou recebe pelo **Compartilhar** de outro
   app (ex.: YouTube → Compartilhar → Noctube).
@@ -100,9 +100,10 @@ App nativo em Kotlin (Views simples, sem Compose).
   desligadas no sistema (céu parado). Esta versão também é a prova
   do fluxo de atualização: quem está na v0.4.1 deve receber o banner
   quando a Release v0.4.2 for publicada.
-- **Botão "Verificar atualizações"** (v0.4.3): cantinho discreto sob
-  "Configurar formato" mostrando a versão atual
-  ("Noctube v0.4.3 · Verificar atualizações"). Tocar força a consulta
+- **Botão "Verificar atualizações"** (v0.4.3, com destaque de botão
+  de verdade na v0.4.4 — pill roxa com borda dourada sob "Configurar
+  formato") mostrando a versão atual
+  ("↻ Noctube v0.4.4 · Verificar atualizações"). Tocar força a consulta
   ao GitHub Releases na hora, sem esperar a checagem diária, com
   retorno amigável: banner se houver versão nova, "Você já está na
   versão mais recente 🌙" ou aviso calmo se não der para verificar.
@@ -122,7 +123,7 @@ Aqui o motor é a biblioteca
 (`io.github.junkfood02.youtubedl-android:library` + `:ffmpeg`, 0.18.1),
 que embute yt-dlp + Python + FFmpeg no APK.
 
-- `applicationId`: `com.dfirzen.noctube`, versão 0.4.3 (versionCode 9)
+- `applicationId`: `com.dfirzen.noctube`, versão 0.4.4 (versionCode 10)
 - minSdk 26, target/compileSdk 35, ABIs `arm64-v8a` e `armeabi-v7a`
 - `FormatSpec.kt` — configuração de formato virando argumentos do
   yt-dlp, resumo e estimativa de tamanho.
