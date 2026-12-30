@@ -77,7 +77,18 @@
   respeita animações desligadas no sistema. Bump pequeno de
   propósito: provar o fluxo de atualização pelo GitHub Releases
   (banner na v0.4.1 → Atualizar → instala por cima). Instala por
-  cima da v0.4.1 (mesma assinatura).
+  cima da v0.4.1 (mesma assinatura). Release publicada em
+  29/12/2026; o banner não apareceu no dia seguinte de manhã
+  porque a consulta diária já tinha rodado antes da Release —
+  comportamento esperado, que motivou o botão manual da v0.4.3.
+- **Android v0.4.3 (implementada em 30/12/2026, aguardando teste)**:
+  botão discreto "Verificar atualizações" sob "Configurar formato",
+  com a versão atual visível ("Noctube v0.4.3 · Verificar
+  atualizações"). Força a consulta ao GitHub Releases na hora
+  (ignora o limite diário e o "Depois", atualiza o registro da
+  última consulta) com três retornos amigáveis: banner de nova
+  versão, "Você já está na versão mais recente 🌙" ou aviso calmo
+  de falha. Instala por cima da v0.4.2 (mesma assinatura).
 
 ## Princípios (validados com o Jarvis)
 

@@ -50,6 +50,7 @@ class MainActivity : Activity() {
     private lateinit var textSiteChip: TextView
     private lateinit var textConfigSummary: TextView
     private lateinit var btnConfigureFormat: Button
+    private lateinit var btnCheckUpdates: Button
     private lateinit var cardPreview: LinearLayout
     private lateinit var imageThumbnail: ImageView
     private lateinit var textDuration: TextView
@@ -101,6 +102,9 @@ class MainActivity : Activity() {
         btnDownloadVideo.setOnClickListener { onDownloadClicked(audio = false) }
         btnDownloadAudio.setOnClickListener { onDownloadClicked(audio = true) }
         btnConfigureFormat.setOnClickListener { showFormatDialog() }
+        btnCheckUpdates.text =
+            "Noctube v${UpdateChecker.installedVersion(this)} · Verificar atualizações"
+        btnCheckUpdates.setOnClickListener { checkForUpdateManually() }
         findViewById<Button>(R.id.btnConfirmDownload).setOnClickListener { confirmDownload() }
         findViewById<Button>(R.id.btnChangeFormat).setOnClickListener {
             // Volta para escolher vídeo/áudio, mantendo o link.
@@ -199,6 +203,7 @@ class MainActivity : Activity() {
         textSiteChip = findViewById(R.id.textSiteChip)
         textConfigSummary = findViewById(R.id.textConfigSummary)
         btnConfigureFormat = findViewById(R.id.btnConfigureFormat)
+        btnCheckUpdates = findViewById(R.id.btnCheckUpdates)
         cardPreview = findViewById(R.id.cardPreview)
         imageThumbnail = findViewById(R.id.imageThumbnail)
         textDuration = findViewById(R.id.textDuration)
@@ -238,17 +243,50 @@ class MainActivity : Activity() {
                 ?: return@thread
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread
-                pendingUpdate = info
-                val size = if (info.apkSize > 0) {
-                    " · cerca de ${Humanize.bytes(info.apkSize)}"
-                } else ""
-                textUpdateDetail.text =
-                    "Versão ${info.version} (você está na " +
-                        "${UpdateChecker.installedVersion(this)})$size"
-                progressUpdate.visibility = View.GONE
-                btnUpdateNow.isEnabled = true
-                btnUpdateLater.isEnabled = true
-                cardUpdate.visibility = View.VISIBLE
+                showUpdateBanner(info)
+            }
+        }
+    }
+
+    private fun showUpdateBanner(info: UpdateChecker.UpdateInfo) {
+        pendingUpdate = info
+        val size = if (info.apkSize > 0) {
+            " · cerca de ${Humanize.bytes(info.apkSize)}"
+        } else ""
+        textUpdateDetail.text =
+            "Versão ${info.version} (você está na " +
+                "${UpdateChecker.installedVersion(this)})$size"
+        progressUpdate.visibility = View.GONE
+        btnUpdateNow.isEnabled = true
+        btnUpdateLater.isEnabled = true
+        cardUpdate.visibility = View.VISIBLE
+    }
+
+    /** Botão "Verificar atualizações": consulta na hora, com retorno. */
+    private fun checkForUpdateManually() {
+        if (updateDownloading) return
+        btnCheckUpdates.isEnabled = false
+        btnCheckUpdates.text = "Verificando atualizações…"
+        thread(name = "noctube-update-check-manual") {
+            val result = runCatching { UpdateChecker.checkNow(this) }
+                .getOrDefault(UpdateChecker.ManualResult.Failed)
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                btnCheckUpdates.isEnabled = true
+                btnCheckUpdates.text =
+                    "Noctube v${UpdateChecker.installedVersion(this)}" +
+                        " · Verificar atualizações"
+                when (result) {
+                    is UpdateChecker.ManualResult.Available ->
+                        showUpdateBanner(result.info)
+                    UpdateChecker.ManualResult.UpToDate ->
+                        toast("Você já está na versão mais recente 🌙")
+                    UpdateChecker.ManualResult.Failed ->
+                        toast(
+                            "Não consegui verificar agora, " +
+                                "tenta de novo daqui a pouco"
+                        )
+                }
             }
         }
     }
