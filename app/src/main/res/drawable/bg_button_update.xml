@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Botão "Verificar atualizações": pill roxa elevada com borda dourada,
+     discreta mas inconfundível como botão (feedback do Diego, 30/12/2026). -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_enabled="false">
+        <shape android:shape="rectangle">
+            <corners android:radius="999dp" />
+            <solid android:color="#802A1B47" />
+            <stroke android:width="1dp" android:color="#3B2A63" />
+        </shape>
+    </item>
+    <item android:state_pressed="true">
+        <shape android:shape="rectangle">
+            <corners android:radius="999dp" />
+            <solid android:color="#4A2E7A" />
+            <stroke android:width="1.5dp" android:color="@color/gold" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="999dp" />
+            <solid android:color="#D92A1B47" />
+            <stroke android:width="1.5dp" android:color="@color/gold" />
+        </shape>
+    </item>
+</selector>
