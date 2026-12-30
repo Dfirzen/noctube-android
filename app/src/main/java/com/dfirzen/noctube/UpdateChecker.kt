@@ -17,6 +17,8 @@ import java.net.URL
  * Dfirzen/noctube-android. Se houver versão maior que a instalada, a tela
  * mostra um banner discreto; "Atualizar" baixa o asset .apk e abre o
  * instalador do Android. Sem internet ou qualquer falha: silêncio total.
+ * O botão "Verificar atualizações" (v0.4.3) força a consulta na hora e
+ * devolve um resultado amigável para a tela mostrar.
  *
  * Segurança: nenhum token embutido (repositório público); só aceita asset
  * cuja URL seja github.com/Dfirzen/noctube-android/releases/download/… e
@@ -31,6 +33,13 @@ object UpdateChecker {
         "/Dfirzen/noctube-android/releases/download/"
     private const val CHECK_INTERVAL_MS = 24L * 60 * 60 * 1000
     private const val DISMISS_MS = 3L * 24 * 60 * 60 * 1000
+
+    /** Resultado da verificação manual (botão "Verificar atualizações"). */
+    sealed interface ManualResult {
+        data class Available(val info: UpdateInfo) : ManualResult
+        data object UpToDate : ManualResult
+        data object Failed : ManualResult
+    }
 
     data class UpdateInfo(
         val tag: String,
@@ -60,31 +69,54 @@ object UpdateChecker {
             // Marca a tentativa mesmo se falhar: sem internet não vira
             // tentativa a cada abertura do app.
             p.edit().putLong("last_check_ms", now).apply()
-            fetchLatest()?.let { info ->
-                p.edit()
-                    .putString("pending_tag", info.tag)
-                    .putString("pending_version", info.version)
-                    .putString("pending_url", info.apkUrl)
-                    .putLong("pending_size", info.apkSize)
-                    .putString("pending_name", info.apkName)
-                    .apply()
-            }
+            fetchLatest()?.let { cachePending(context, it) }
         }
-        val tag = p.getString("pending_tag", null) ?: return null
-        val info = UpdateInfo(
-            tag = tag,
+        val info = cachedPending(context) ?: return null
+        if (!isNewer(info.version, installedVersion(context))) return null
+        // "Depois": esconde esta versão por alguns dias; uma versão ainda
+        // mais nova volta a aparecer na hora.
+        if (p.getString("dismissed_tag", null) == info.tag &&
+            now < p.getLong("dismissed_until_ms", 0L)
+        ) return null
+        return info
+    }
+
+    /**
+     * Verificação manual: consulta o GitHub na hora, ignorando o limite de
+     * 1x por dia (e o "Depois" — quem tocou quer saber agora), atualizando
+     * o registro da última consulta. Chamar fora da thread de UI.
+     */
+    fun checkNow(context: Context): ManualResult {
+        prefs(context).edit()
+            .putLong("last_check_ms", System.currentTimeMillis()).apply()
+        val info = fetchLatest() ?: return ManualResult.Failed
+        cachePending(context, info)
+        return if (isNewer(info.version, installedVersion(context))) {
+            ManualResult.Available(info)
+        } else {
+            ManualResult.UpToDate
+        }
+    }
+
+    private fun cachePending(context: Context, info: UpdateInfo) {
+        prefs(context).edit()
+            .putString("pending_tag", info.tag)
+            .putString("pending_version", info.version)
+            .putString("pending_url", info.apkUrl)
+            .putLong("pending_size", info.apkSize)
+            .putString("pending_name", info.apkName)
+            .apply()
+    }
+
+    private fun cachedPending(context: Context): UpdateInfo? {
+        val p = prefs(context)
+        return UpdateInfo(
+            tag = p.getString("pending_tag", null) ?: return null,
             version = p.getString("pending_version", null) ?: return null,
             apkUrl = p.getString("pending_url", null) ?: return null,
             apkSize = p.getLong("pending_size", 0L),
             apkName = p.getString("pending_name", null) ?: "noctube.apk"
         )
-        if (!isNewer(info.version, installedVersion(context))) return null
-        // "Depois": esconde esta versão por alguns dias; uma versão ainda
-        // mais nova volta a aparecer na hora.
-        if (p.getString("dismissed_tag", null) == tag &&
-            now < p.getLong("dismissed_until_ms", 0L)
-        ) return null
-        return info
     }
 
     fun dismiss(context: Context, info: UpdateInfo) {
