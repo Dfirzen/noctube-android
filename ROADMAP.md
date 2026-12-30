@@ -68,7 +68,16 @@
   aceita asset de `github.com/Dfirzen/noctube-android`; sem token.
   Quem está na v0.4.0 recebe a v0.4.1 manualmente uma última vez;
   da v0.4.1 em diante a atualização é automática. Instala por cima
-  da v0.4.0 (mesma assinatura).
+  da v0.4.0 (mesma assinatura). Publicada como Release e instalada
+  no celular do Diego em 29/12/2026.
+- **Android v0.4.2 (implementada em 29/12/2026, aguardando teste)**:
+  teste sutil de estrelas animadas — camada Canvas leve (~90
+  estrelas, piscar senoidal, deriva mínima, algumas em cruz tipo
+  "três marias") atrás do conteúdo, pausa fora da tela, ~30fps,
+  respeita animações desligadas no sistema. Bump pequeno de
+  propósito: provar o fluxo de atualização pelo GitHub Releases
+  (banner na v0.4.1 → Atualizar → instala por cima). Instala por
+  cima da v0.4.1 (mesma assinatura).
 
 ## Princípios (validados com o Jarvis)
 

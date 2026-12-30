@@ -1,12 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- v0.3.2 visual: céu estrelado, lua dourada, fonte Fredoka, prévia compacta,
-     tudo numa tela sem rolar (mockup aprovado pelo Diego em 28/12/2026). -->
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/scrollRoot"
+     tudo numa tela sem rolar (mockup aprovado pelo Diego em 28/12/2026).
+     v0.4.2: camada leve de estrelas animadas atrás do conteúdo. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/bg_sky_fill"
-    android:fillViewport="true">
+    android:background="@drawable/bg_sky_fill">
+
+    <com.dfirzen.noctube.StarfieldView
+        android:id="@+id/starfield"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <ScrollView
+        android:id="@+id/scrollRoot"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -677,3 +687,4 @@
 
     </LinearLayout>
 </ScrollView>
+</FrameLayout>
